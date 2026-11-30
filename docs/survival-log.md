@@ -122,3 +122,34 @@ First verify run on the post-R4/R5.1 registry (dispatched 13:55Z, completed ~14:
 **Note on per-source unique_new:** the verifier stats artifact and the job log carry `passes[].source` (Gate-3 contribution, above) but no per-source collect counts — unique yield per source is measured by the weekly survival audit from snapshots (next: Mon 2026-11-30 09:55 Tehran), which also polices the Au1rxx retirement. The aggregate supply jump (fetched +8,000, unique +~1,600–2,100 vs pre-merge) is consistent with the Au1rxx injection plus the verified-corpus sources.
 
 — Agent: Rick
+
+## 2026-11-30 — weekly survival audit
+
+| Source | Snapshots | Span (h) | Survival @24h |
+|---|---|---|---|
+| NoMoreWalls | 96 | 769.8 | 0.721 |
+| mahdibland-eternity | 96 | 1141.7 | 0.809 |
+| pulseproxy | 96 | 46.5 | 0.908 |
+| bahemmat-collector (volatile class) | 96 | 27.0 | 0.244 |
+| au1rxx-allverified (verified-corpus class) | 96 | 94.9 | 0.854 |
+| latinasub (verified-corpus class) | 96 | 809.9 | 0.782 |
+| v2go (verified-corpus class) | 96 | 858.7 | 0.686 |
+| whitedns-sub (verified-corpus class) | 96 | 487.0 | 0.529 |
+| au1rxx-allverified (observing) | 2 | 99.7 | — |
+| au1rxx-single (observing) | 2 | 99.7 | — |
+| delta-kronecker (observing) | 1 | 0.0 | — |
+| flarefeed-fastest (observing) | 1 | 0.0 | — |
+| kvruvpn (observing) | 1 | 0.0 | — |
+| latinasub (observing) | 2 | 99.7 | — |
+| patterniha-output (observing) | 2 | 99.7 | — |
+| radikal-fast (observing) | 2 | 99.7 | — |
+| radikal-verified (observing) | 2 | 99.7 | — |
+| surfboard-preview (observing) | 1 | 0.0 | — |
+| v2go (observing) | 2 | 99.7 | — |
+| whitedns-sub (observing) | 2 | 99.7 | — |
+
+**FLAGS (below the 85% @24h bar):** NoMoreWalls: 0.721 @24h < 0.85 bar; mahdibland-eternity: 0.809 @24h < 0.85 bar; bahemmat-collector (volatile class): 0.244 @24h < 0.85 bar; latinasub (verified-corpus class): 0.782 @24h < 0.85 bar; v2go (verified-corpus class): 0.686 @24h < 0.85 bar; whitedns-sub (verified-corpus class): 0.529 @24h < 0.85 bar
+
+Unique-new per source is tracked in the governance chain (verify run stats, `governance` section — per-source unique_history accumulates every run); see the verified-corpus review.
+
+— Agent: Rick
