@@ -7,7 +7,8 @@ had — never by raw counts or HTTP 200s. A source whose yield stays
 zero is dead weight: it costs a fetch + parse every cycle and adds
 nothing. This module keeps a rolling per-source yield history in a
 small JSON state file next to the registry and auto-disables
-zero-yield sources under four safety conditions:
+zero-yield sources (and, since 2026-12-01, dead-upstream sources)
+under four safety conditions:
 
   1. the source is currently enabled in the registry and not already
      governance-disabled;
@@ -17,11 +18,28 @@ zero-yield sources under four safety conditions:
   4. a global floor: disabling never takes the active registry below
      MIN_ACTIVE sources — least lifetime yield first.
 
-Only successful fetches count as samples: a network failure is not a
-yield measurement. Governance never breaks collection — the collector
-treats every governance error as "no governance". Re-enabling is a
-deliberate act (enable()), recorded like disables in the state file
-and surfaced in docs/survival-log.md by the weekly audit.
+Only successful fetches count as yield samples: a network failure is
+not a yield measurement. A fetch that fails on every URL is instead
+tracked as its own signal — dead-upstream detection (2026-12-01): a
+source whose fetch fails DEAD_ROUNDS cycles in a row is disabled as a
+dead upstream, under the same MIN_ACTIVE floor. The two signals never
+mix: failures append no yield sample, and a successful fetch resets
+the failure streak. Before this, a dead upstream could never be
+auto-disabled at all — it recorded no samples, so it could never
+accumulate the zeros the yield rule needs (the alireza-collector
+case, 2026-11-25, disabled by hand). Governance never breaks
+collection — the collector treats every governance error as "no
+governance". Re-enabling is a deliberate act (enable()), recorded
+like disables in the state file and surfaced in
+docs/survival-log.md by the weekly audit.
+
+One judgement limit, recorded at the 2026-12-01 verified-corpus
+review: unique_history cannot judge a FROZEN upstream file (Au1rxx)
+— its keys re-count as unique every cycle, so its yield can never
+decay. Frozen sources are judged at review time on Gate-3
+passer-set stability (windowed passer-key overlap from the run
+stats), not on yield; no automatic disable is tied to stability
+(per-run passer overlap is sampling-noisy — see docs/PLAN.md).
 
 Persistence (2026-11-25): the repo file next to the registry is a
 FROZEN SEED — it is never written by a run. The live state
@@ -38,9 +56,13 @@ State shape:
   {"version": 1,
    "sources": {name: {"unique_history": [int, ...],   # newest last
                       "lifetime_unique": int,
+                      "fetch_fail_streak": int,
                       "disabled": bool,
                       "disabled_reason": str | null,
                       "disabled_ts": float | null}}}
+
+Entries written before 2026-12-01 lack fetch_fail_streak; readers
+treat a missing streak as 0.
 
 — Agent: Rick
 """
@@ -49,6 +71,7 @@ import os
 
 HISTORY_MAX = 12
 ZERO_ROUNDS = 6
+DEAD_ROUNDS = 6
 MIN_ACTIVE = 4
 
 
@@ -82,17 +105,34 @@ def disabled_names(state):
             if ent.get("disabled")}
 
 
+def _entry(sources, name):
+    return sources.setdefault(name, {
+        "unique_history": [], "lifetime_unique": 0,
+        "fetch_fail_streak": 0,
+        "disabled": False, "disabled_reason": None,
+        "disabled_ts": None})
+
+
 def update(state, per_source_stats, ts):
-    """Append this cycle's unique yields. Only successful, non-stub
-    source results count as samples."""
+    """Record this cycle's per-source results.
+
+    A successful, non-stub result appends a unique-yield sample and
+    resets the source's fetch-failure streak. A result whose fetch
+    failed on every URL (ok=False, not a governance stub) appends
+    NO yield sample — a network failure is not a yield measurement —
+    but increments the failure streak, creating the state entry if
+    the source has never succeeded (a source with no entry could
+    otherwise never be judged dead)."""
     sources = state.setdefault("sources", {})
     for stats in per_source_stats:
-        if not stats.get("ok") or stats.get("governance_disabled"):
+        if stats.get("governance_disabled"):
             continue
-        ent = sources.setdefault(stats["name"], {
-            "unique_history": [], "lifetime_unique": 0,
-            "disabled": False, "disabled_reason": None,
-            "disabled_ts": None})
+        ent = _entry(sources, stats["name"])
+        if not stats.get("ok"):
+            ent["fetch_fail_streak"] = int(
+                ent.get("fetch_fail_streak", 0)) + 1
+            continue
+        ent["fetch_fail_streak"] = 0
         ent["unique_history"] = (
             list(ent.get("unique_history", []))
             + [int(stats.get("unique_new", 0))])[-HISTORY_MAX:]
@@ -102,31 +142,56 @@ def update(state, per_source_stats, ts):
     return state
 
 
+def fetch_fail_streaks(state):
+    """{name: streak} for sources with a nonzero fetch-failure
+    streak — the dead-upstream watch signal for run stats."""
+    if not state:
+        return {}
+    return {name: int(ent.get("fetch_fail_streak", 0))
+            for name, ent in state.get("sources", {}).items()
+            if int(ent.get("fetch_fail_streak", 0)) > 0}
+
+
 def disable_candidates(state, registry_sources):
-    """{name: reason} for sources meeting all four safety conditions,
-    least lifetime yield first (dict order is the disable order)."""
+    """{name: reason} for sources meeting a disable rule under the
+    shared safety conditions, least lifetime yield first (dict
+    order is the disable order).
+
+    Two rules, one floor: (1) zero-yield — the last ZERO_ROUNDS
+    yield samples are all zero; (2) dead-upstream — the fetch has
+    failed DEAD_ROUNDS cycles in a row (a streak can only be
+    nonzero when the most recent cycle failed, since a success
+    resets it). A source meeting both is reported as a dead
+    upstream, the more informative diagnosis."""
     if not state:
         return {}
     entries = state.get("sources", {})
     active = [s for s in registry_sources
               if s.get("enabled", True)
               and not entries.get(s["name"], {}).get("disabled")]
-    candidates = []
+    reasons = {}
     for source in active:
         ent = entries.get(source["name"])
         if not ent:
+            continue
+        if int(ent.get("fetch_fail_streak", 0)) >= DEAD_ROUNDS:
+            reasons[source["name"]] = (
+                f"dead upstream: fetch failed in the last "
+                f"{DEAD_ROUNDS} rounds (every URL failed; no "
+                f"yield sample recorded)")
             continue
         history = ent.get("unique_history", [])
         if len(history) < ZERO_ROUNDS:
             continue
         if history[-1] != 0 or any(history[-ZERO_ROUNDS:]):
             continue
-        candidates.append(source["name"])
-    candidates.sort(key=lambda n: entries[n].get("lifetime_unique", 0))
+        reasons[source["name"]] = (
+            f"zero unique yield in the last {ZERO_ROUNDS} "
+            f"rounds (and zero again this round)")
+    candidates = sorted(
+        reasons, key=lambda n: entries[n].get("lifetime_unique", 0))
     allowed = max(0, len(active) - MIN_ACTIVE)
-    return {name: (f"zero unique yield in the last {ZERO_ROUNDS} "
-                   f"rounds (and zero again this round)")
-            for name in candidates[:allowed]}
+    return {name: reasons[name] for name in candidates[:allowed]}
 
 
 def apply_disables(state, registry_sources):
@@ -143,12 +208,15 @@ def apply_disables(state, registry_sources):
 
 
 def enable(state, name):
-    """Manual re-enable (deliberate; history is kept)."""
+    """Manual re-enable (deliberate; yield history is kept, the
+    fetch-failure streak resets so the source gets a fresh run of
+    cycles before it can be judged dead again)."""
     ent = state.get("sources", {}).get(name)
     if ent and ent.get("disabled"):
         ent["disabled"] = False
         ent["disabled_reason"] = None
         ent["disabled_ts"] = None
+        ent["fetch_fail_streak"] = 0
         return True
     return False
 

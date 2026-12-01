@@ -120,7 +120,8 @@ def collect_candidates(registry_path, limit, governance_path=None):
     are tracked separately, exactly like collector.collect_source —
     so the zero/non-zero distinction a disable depends on is the
     same in both paths; a fetch that raises on every URL is ok=False
-    and is not a yield sample at all).
+    and is not a yield sample at all — governance tracks it as a
+    fetch-failure streak instead, the dead-upstream signal).
 
     governance_path, when given, is the working governance state
     file (the previous run's artifact, restored by the workflow);
@@ -1126,7 +1127,7 @@ def build_uri_map(pairs):
 
 def verify(registry_path, sing_box, limit, workers, gate2_workers,
            map_out=None, hunt=False, governance_state=None):
-    stats = {"tool": "meridianfeed-verifier", "verifier_version": "1.4.0",
+    stats = {"tool": "meridianfeed-verifier", "verifier_version": "1.5.0",
              "sing_box": bool(sing_box), "passes": [],
              "limits": {"sample": limit, "gate3_workers": workers}}
     sample, totals = collect_candidates(
@@ -1153,6 +1154,8 @@ def verify(registry_path, sing_box, limit, workers, gate2_workers,
                 "newly_disabled": sorted(newly),
                 "disabled_now": sorted(
                     governance.disabled_names(state)),
+                "fetch_fail_streaks": governance.fetch_fail_streaks(
+                    state),
                 "history_lengths": {
                     name: len(ent.get("unique_history", []))
                     for name, ent in state.get("sources", {}).items()}}
