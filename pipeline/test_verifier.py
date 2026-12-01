@@ -427,6 +427,7 @@ class GovernanceRecordingTests(unittest.TestCase):
             self.assertTrue(gov["recorded"])
             self.assertEqual(gov["loaded_from"], "seed")
             self.assertEqual(gov["newly_disabled"], [])
+            self.assertEqual(gov["fetch_fail_streaks"], {})
             written = governance.load(state_path)
             self.assertEqual(
                 written["sources"]["dead"]["unique_history"], [3, 0])

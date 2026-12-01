@@ -21,10 +21,11 @@ def stats(name, unique, ok=True, stub=False):
             "governance_disabled": stub}
 
 
-def seed(state, name, history):
+def seed(state, name, history, streak=0):
     state["sources"][name] = {
         "unique_history": list(history),
-        "lifetime_unique": sum(history), "disabled": False,
+        "lifetime_unique": sum(history),
+        "fetch_fail_streak": streak, "disabled": False,
         "disabled_reason": None, "disabled_ts": None}
 
 
@@ -36,7 +37,14 @@ class UpdateTests(unittest.TestCase):
             stats("c", 0, stub=True)], ts=1.0)
         self.assertEqual(
             state["sources"]["a"]["unique_history"], [5])
-        self.assertNotIn("b", state["sources"])
+        # A failed fetch appends no yield sample, but the source is
+        # tracked with a failure streak (dead-upstream signal,
+        # 2026-12-01) — a never-tracked source could never be
+        # judged dead. A governance stub records nothing at all.
+        self.assertEqual(
+            state["sources"]["b"]["unique_history"], [])
+        self.assertEqual(
+            state["sources"]["b"]["fetch_fail_streak"], 1)
         self.assertNotIn("c", state["sources"])
 
     def test_history_clipped(self):
@@ -99,6 +107,88 @@ class DisableTests(unittest.TestCase):
         self.assertTrue(governance.enable(state, "dead"))
         self.assertEqual(governance.disabled_names(state), set())
         self.assertFalse(governance.enable(state, "dead"))
+
+
+class DeadUpstreamTests(unittest.TestCase):
+    """Dead-upstream detection (2026-12-01): DEAD_ROUNDS consecutive
+    all-URL fetch failures disable a source as a dead upstream —
+    a signal separate from zero yield, under the same floor."""
+
+    NAMES = ["dead", "s1", "s2", "s3", "s4"]
+
+    def _state(self, streak=0):
+        state = governance.empty_state()
+        seed(state, "dead", [9], streak=streak)
+        for n in self.NAMES[1:]:
+            seed(state, n, [7] * governance.ZERO_ROUNDS)
+        return state
+
+    def test_streak_resets_on_success(self):
+        state = self._state(streak=3)
+        governance.update(state, [stats("dead", 4)], ts=1.0)
+        ent = state["sources"]["dead"]
+        self.assertEqual(ent["fetch_fail_streak"], 0)
+        self.assertEqual(ent["unique_history"], [9, 4])
+        self.assertEqual(governance.fetch_fail_streaks(state), {})
+
+    def test_disable_after_dead_rounds(self):
+        state = self._state(streak=governance.DEAD_ROUNDS - 1)
+        governance.update(state, [stats("dead", 0, ok=False)], ts=1.0)
+        newly = governance.apply_disables(
+            state, registry(*self.NAMES))
+        self.assertEqual(list(newly), ["dead"])
+        self.assertIn("dead upstream", newly["dead"])
+        # The failure appended no yield sample on the way.
+        self.assertEqual(
+            state["sources"]["dead"]["unique_history"], [9])
+
+    def test_no_disable_before_dead_rounds(self):
+        state = self._state(streak=governance.DEAD_ROUNDS - 2)
+        governance.update(state, [stats("dead", 0, ok=False)], ts=1.0)
+        self.assertEqual(
+            governance.apply_disables(state, registry(*self.NAMES)),
+            {})
+        self.assertEqual(
+            governance.fetch_fail_streaks(state),
+            {"dead": governance.DEAD_ROUNDS - 1})
+
+    def test_never_ok_source_is_tracked_and_disabled(self):
+        # The alireza gap: a source that has never fetched
+        # successfully has no yield history at all — it must still
+        # accumulate a streak and be disableable.
+        state = governance.empty_state()
+        for n in self.NAMES[1:]:
+            seed(state, n, [7])
+        for i in range(governance.DEAD_ROUNDS):
+            governance.update(
+                state, [stats("dead", 0, ok=False)], ts=float(i))
+        self.assertEqual(
+            state["sources"]["dead"]["unique_history"], [])
+        newly = governance.apply_disables(
+            state, registry(*self.NAMES))
+        self.assertEqual(list(newly), ["dead"])
+
+    def test_floor_shared_with_zero_yield_rule(self):
+        # 5 active, floor 4 -> only ONE disable allowed even when
+        # a dead upstream and a zero-yield source both qualify.
+        state = governance.empty_state()
+        names = ["dead", "zero", "s1", "s2", "s3"]
+        seed(state, "dead", [9], streak=governance.DEAD_ROUNDS)
+        seed(state, "zero", [0] * governance.ZERO_ROUNDS)
+        for n in names[2:]:
+            seed(state, n, [5] * governance.ZERO_ROUNDS)
+        newly = governance.apply_disables(state, registry(*names))
+        self.assertEqual(len(newly), 1)
+
+    def test_enable_resets_streak(self):
+        state = self._state(streak=governance.DEAD_ROUNDS)
+        governance.apply_disables(state, registry(*self.NAMES))
+        self.assertTrue(governance.enable(state, "dead"))
+        self.assertEqual(
+            state["sources"]["dead"]["fetch_fail_streak"], 0)
+        self.assertEqual(
+            governance.apply_disables(state, registry(*self.NAMES)),
+            {})
 
 
 class RecordYieldTests(unittest.TestCase):
@@ -189,6 +279,30 @@ class RecordYieldTests(unittest.TestCase):
         # measurement, and must never count toward a disable).
         self.assertEqual(governance.load(
             self.state_path)["sources"]["dead"]["unique_history"], [3])
+
+    def test_dead_upstream_disables_through_roundtrip(self):
+        # DEAD_ROUNDS-1 failures already on the seed; this cycle's
+        # failure is the last one — the round-trip must persist the
+        # streak and disable the source as a dead upstream.
+        seed_state = governance.empty_state()
+        for n in self.names:
+            seed(seed_state, n, [3],
+                 streak=governance.DEAD_ROUNDS - 1
+                 if n == "dead" else 0)
+        governance.save(self.seed_path, seed_state)
+        bad = [stats("dead", 0, ok=False)] + [
+            stats(n, 5) for n in self.names[1:]]
+        _state, newly, _loaded = governance.record_yield(
+            self.state_path, self.seed_path, bad,
+            self.registry_path, ts=1.0)
+        self.assertEqual(list(newly), ["dead"])
+        self.assertIn("dead upstream", newly["dead"])
+        written = governance.load(self.state_path)
+        self.assertEqual(
+            written["sources"]["dead"]["unique_history"], [3])
+        self.assertEqual(
+            governance.fetch_fail_streaks(written),
+            {"dead": governance.DEAD_ROUNDS})
 
     def test_never_raises_on_bad_registry(self):
         state, newly, loaded = governance.record_yield(

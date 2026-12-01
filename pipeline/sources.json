@@ -94,7 +94,7 @@
    "enabled": true,
    "facet": "aggregator-verified",
    "name": "au1rxx-allverified",
-   "notes": "Plan Rev.2 R4 adoption (2026-11-24): ONLY candidate at/above the >=85% @24h bar — gh history 0.854 @24h (80 pairs) on shard 0001. Adopted as ONE upstream over the 6 all-verified shards (collector multi-URL entry; concatenated dir-mode persistence 1.000 @ ~100h). UPSTREAM FROZEN: last commit to these files 2026-10-30 — the bar measurement covers the publisher's active period (Oct 26-30). Expect ~1,368 keys on first collect, then zero unique yield; the R1 governance auto-disable will retire it on evidence. Verified-corpus class under governance: admission judged by first-week Gate-3 contribution + unique yield, not file persistence. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited.",
+   "notes": "Plan Rev.2 R4 adoption (2026-11-24): ONLY candidate at/above the >=85% @24h bar — gh history 0.854 @24h (80 pairs) on shard 0001. Adopted as ONE upstream over the 6 all-verified shards (collector multi-URL entry; concatenated dir-mode persistence 1.000 @ ~100h). UPSTREAM FROZEN: last commit to these files 2026-10-30 — the bar measurement covers the publisher's active period (Oct 26-30). Expect ~1,368 keys on first collect, then zero unique yield; the R1 governance auto-disable will retire it on evidence. Verified-corpus class under governance: admission judged by first-week Gate-3 contribution + unique yield, not file persistence. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited. DECISION 2026-12-01 (verified-corpus review, 96 runs Nov 24-Dec 1): KEEP. Gate-3 passes 3,456 (15.2% of 22,744), 96/96 runs, median 19/run; 86 yield samples, 0 zeros, 0 fetch failures — the demotion trigger did not fire and the upstream still serves. Watch metric changed per the interim review: judge on Gate-3 passer-set stability, not unique_history (a frozen file re-counts its keys as unique every cycle, so yield can never decay). Stability baseline: 426 distinct passer keys over the week, 120 passing in >=10 runs (max 95); passer-union Jaccard first-12 vs last-12 runs 0.27 (110 keys shared); adjacent-run Jaccard median 0.39. Agent: Rick",
    "type": "github-raw",
    "urls": [
     "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
@@ -110,7 +110,7 @@
    "enabled": true,
    "facet": "aggregator-verified",
    "name": "latinasub",
-   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.777 @24h (R0, strongest of the below-bar class); closing ~100h persistence 0.585 (207 -> 205 keys, Nov 20-24). Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited.",
+   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.777 @24h (R0, strongest of the below-bar class); closing ~100h persistence 0.585 (207 -> 205 keys, Nov 20-24). Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited. DECISION 2026-12-01 (verified-corpus review, 96 runs Nov 24-Dec 1): KEEP. Gate-3 passes 2,218 (9.8%), 92/96 runs (4 zero-pass runs, each with nonzero yield); 86 yield samples, 0 zeros, 0 fetch failures — the demotion trigger did not fire and the upstream is alive. Agent: Rick",
    "type": "github-raw",
    "url": "https://raw.githubusercontent.com/LalatinaHub/LatinaSub/main/result/sub",
    "volatility": "volatile"
@@ -119,7 +119,7 @@
    "enabled": true,
    "facet": "aggregator-verified",
    "name": "v2go",
-   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.694 @24h (R0); closing ~100h persistence 0.500 (648 -> 506 keys, Nov 20-24). Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited.",
+   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.694 @24h (R0); closing ~100h persistence 0.500 (648 -> 506 keys, Nov 20-24). Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited. DECISION 2026-12-01 (verified-corpus review, 96 runs Nov 24-Dec 1): KEEP. Gate-3 passes 2,982 (13.1%, highest of the four), 96/96 runs; 86 yield samples, 0 zeros, 0 fetch failures — the demotion trigger did not fire and the upstream is alive. Agent: Rick",
    "type": "github-raw",
    "url": "https://raw.githubusercontent.com/Danialsamadi/v2go/main/AllConfigsSub.txt",
    "volatility": "volatile"
@@ -128,7 +128,7 @@
    "enabled": true,
    "facet": "aggregator-verified",
    "name": "whitedns-sub",
-   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.561 @24h (R0); closing ~100h persistence 0.333 (84 -> 65 keys, Nov 20-24) — the thinnest of the adopted class, kept for its long-tail yield. Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited.",
+   "notes": "Plan Rev.2 R4 adoption (2026-11-24): verified-corpus class, 0.561 @24h (R0); closing ~100h persistence 0.333 (84 -> 65 keys, Nov 20-24) — the thinnest of the adopted class, kept for its long-tail yield. Adopted flagged under governance per the R0 reconciled rule: admission judged by first-week Gate-3 contribution + unique yield; auto-disable polices thereafter. Every config re-enters the full Gate 1-3 pipeline; no ordering inherited. DECISION 2026-12-01 (verified-corpus review, 96 runs Nov 24-Dec 1): KEEP. Gate-3 passes 1,537 (6.8%), 96/96 runs; 86 yield samples, 0 zeros, 0 fetch failures — the demotion trigger did not fire and the upstream is alive. Smallest of the four, consistent in every run. Agent: Rick",
    "type": "github-raw",
    "url": "https://raw.githubusercontent.com/iampedii/whitedns-sub/main/base64.txt",
    "volatility": "volatile"

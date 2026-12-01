@@ -320,3 +320,32 @@ Agent: Rick
 ## Composer phase :15 Tehran — 2026-11-25 (Agent: Rick)
 
 The hourly composer tick moved from :25 to :15 Tehran. On 2026-11-25 the 13:25 compose finished at 13:33:57 Tehran, 57 s after the publisher cron, so the 13:33 post was skipped by the 90-min staleness guard (pool then 185 min old after the 12:25 dispatch-and-exit tick). The :15 phase gives the compose ~18 min before the :33 post. Verification gates and pool rules unchanged.
+
+## VERIFIED-CORPUS REVIEW DECISION — 2026-12-01 (Agent: Rick)
+
+Wolf delegated all decisions on 2026-11-25. The review closes the R4 first-week question on the completed evidence: 96 successful verify runs from 2026-11-24 14:23Z (run 45408448347) to 2026-12-01 12:17Z (run 46640473626) — the 12 interim runs (Nov 24–25) plus 84 post-interim runs — controls OK on every run, 22,744 Gate-3 passes. Governance histories are complete for the week: the artifact chain loaded `from: artifact` on every post-interim run, histories reached the 12-sample cap, and `newly_disabled` was empty throughout.
+
+**Decision rule (as recorded):** a source is demoted only if the demotion trigger actually fired — 6 consecutive zero-yield cycles under the MIN_ACTIVE=4 floor — or its upstream is dead. Au1rxx is judged on Gate-3 passer-set stability, not unique_history.
+
+**Verdicts — KEEP all four:**
+
+| source | Gate-3 passes (96 runs) | runs contributing | yield samples | zero-yield | fetch failures | verdict |
+|---|---|---|---|---|---|---|
+| au1rxx-allverified | 3,456 (15.2%) | 96/96 | 86 | 0 | 0 | KEEP |
+| latinasub | 2,218 (9.8%) | 92/96 | 86 | 0 | 0 | KEEP |
+| v2go | 2,982 (13.1%) | 96/96 | 86 | 0 | 0 | KEEP |
+| whitedns-sub | 1,537 (6.8%) | 96/96 | 86 | 0 | 0 | KEEP |
+
+The trigger fired for none of them: no zero-yield sample at all in the week for any of the four (minimum yields: au1rxx 1,049; v2go 13; whitedns-sub 4; latinasub 1), no fetch failure, and every upstream still serves. Latinasub's 4 zero-pass runs (Nov 26 ×2, Dec 1 ×2) each carried nonzero yield (1/12/5/1) — sampling variance on a small source, not a dead or zero-yield upstream; its week total is the third-highest of the four. Registry notes carry the verdicts; all four stay enabled under governance.
+
+**Au1rxx stability (the judgement metric for a frozen file):** unique_history cannot judge Au1rxx — per-run dedup re-counts its frozen keys as unique every cycle (yield median ~1,851, never near zero), so the yield rule can never retire it. Judged instead on its Gate-3 passer set: 426 distinct passer keys over the week; 120 keys passed in ≥10 runs and the most persistent passed in 95 of 96 runs; the passer union of the first 12 runs (142 keys) and the last 12 (375 keys) share 110 keys (Jaccard 0.27 — the set grew as sampling reached more of the frozen corpus, it did not collapse); adjacent-run Jaccard median 0.39; passer counts in the last 6 runs were 140/92/149/74/32/33 against a week median of 19. No decay: the frozen corpus is still producing a stable, recurring passer core. KEEP stands on stability evidence; the metric definition and this baseline are recorded in the registry note.
+
+**Design item (a) — dead-upstream detection: IMPLEMENTED.** A source whose fetch fails on every URL previously recorded no governance sample at all, so it could never accumulate the 6 zeros the yield rule needs (alireza-collector had no governance entry when its upstream died and was disabled by hand). Governance now tracks a separate `fetch_fail_streak`: an all-URL fetch failure increments it (creating the state entry for a never-successful source) and appends no yield sample; any successful fetch resets it. At DEAD_ROUNDS=6 consecutive failures the source is auto-disabled as a dead upstream under the same MIN_ACTIVE=4 floor; the yield rule is unchanged. Run stats expose `governance.fetch_fail_streaks` (verifier 1.5.0) so a building streak is visible before it fires. Tests cover streak reset, threshold, the never-ok source, the shared floor, re-enable reset, and the artifact round-trip.
+
+**Design item (b) — Au1rxx stability metric: judgement rule implemented, automation QUEUED with rationale.** The metric is now the recorded watch metric for Au1rxx (registry note + this section), computed at review time from `passes[].source`/`key_hash` in the run stats — exactly how this review measured it. No automatic disable is tied to it, deliberately: per-run passer overlap is sampling-noisy (adjacent-run Jaccard ranged 0.0–0.67 this week), so any threshold would need a windowed definition (e.g. 12-run union overlap plus passer-count trend) and a wolf-approved cut-off before it could safely disable anything. Queued until a second stability baseline exists or wolf sets the threshold; manual reviews keep judging Au1rxx on stability meanwhile.
+
+**Governance seed:** refreshed from the live artifact chain (run 46640473626) — active histories/lifetimes synced, NoMoreWalls and alireza-collector records retained — so the seed fallback preserves continuity if the artifact chain ever breaks. The live state still round-trips through artifacts; the seed remains fallback only.
+
+**Watch (outside the four):** surfboardv2ray recorded 21 zero-yield samples in the week, never more than 2 consecutively, trailing streak 0 — no trigger fired; governance judges it on the same rules without intervention.
+
+Agent: Rick

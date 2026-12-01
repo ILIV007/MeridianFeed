@@ -1,10 +1,11 @@
 {
- "seeded": "2026-11-20 Plan Rev.2 R0 — first history entry per incumbent is the unique_new of the 2026-11-20 ~08:25Z live collect (registry order attribution). Governance arms from here; a source needs ZERO_ROUNDS=6 zero samples before auto-disable can fire. Agent: Rick",
+ "seeded": "Refreshed 2026-12-01 at the verified-corpus review: active-source histories/lifetimes synced from the live governance artifact chain (run 46640473626) so the seed fallback preserves governance continuity if the artifact chain ever breaks; NoMoreWalls and alireza-collector records kept from the original 2026-11-20 R0 seed. The live state still round-trips through Actions artifacts — this file is only the fallback. A source needs ZERO_ROUNDS=6 zero samples (yield rule) or DEAD_ROUNDS=6 consecutive fetch failures (dead-upstream rule) before auto-disable can fire, under the MIN_ACTIVE=4 floor. Agent: Rick",
  "sources": {
   "NoMoreWalls": {
    "disabled": true,
    "disabled_reason": "Plan Rev.2 R4 (2026-11-24): unique yield 19/340 and shrinking; working persistence 0.00; Radikal cascade 1.27% / 951 ms; ermaozi covers 94.3%.",
    "disabled_ts": 1795522300.9556372,
+   "fetch_fail_streak": 0,
    "lifetime_unique": 37,
    "unique_history": [
     19,
@@ -15,6 +16,7 @@
    "disabled": true,
    "disabled_reason": "Upstream repo blocked by GitHub for ToS (2026-11-24); raw file 404s, fetch fails every run. Disabled 2026-11-25 on hard evidence, not yield.",
    "disabled_ts": 1795594047.9692292,
+   "fetch_fail_streak": 0,
    "lifetime_unique": 2400,
    "unique_history": []
   },
@@ -22,100 +24,255 @@
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 0,
-   "unique_history": []
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 161145,
+   "unique_history": [
+    1362,
+    1049,
+    1330,
+    1429,
+    1564,
+    1653,
+    1892,
+    1794,
+    2620,
+    2305,
+    1759,
+    1934
+   ]
   },
   "bahemmat-collector": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 972,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 94221,
    "unique_history": [
-    489,
-    483
+    283,
+    365,
+    590,
+    201,
+    630,
+    176,
+    170,
+    324,
+    286,
+    289,
+    858,
+    557
    ]
   },
   "ermaozi": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 786,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 16913,
    "unique_history": [
-    395,
-    391
+    139,
+    232,
+    325,
+    204,
+    162,
+    144,
+    196,
+    130,
+    128,
+    322,
+    87,
+    322
+   ]
+  },
+  "jafar-cf": {
+   "disabled": false,
+   "disabled_reason": null,
+   "disabled_ts": null,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 610,
+   "unique_history": [
+    7,
+    5,
+    5,
+    5,
+    4,
+    4,
+    5,
+    5,
+    5,
+    9,
+    8,
+    9
    ]
   },
   "latinasub": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 0,
-   "unique_history": []
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 6374,
+   "unique_history": [
+    194,
+    9,
+    97,
+    4,
+    5,
+    11,
+    11,
+    121,
+    5,
+    1,
+    47,
+    82
+   ]
   },
   "mahdibland-eternity": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 224,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 6209,
    "unique_history": [
-    112,
-    112
+    34,
+    60,
+    90,
+    44,
+    46,
+    36,
+    43,
+    46,
+    37,
+    130,
+    98,
+    127
    ]
   },
   "outline_vpn": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 188,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 7632,
    "unique_history": [
-    94,
-    94
+    112,
+    146,
+    66,
+    77,
+    81,
+    80,
+    99,
+    132,
+    79,
+    126,
+    145,
+    90
    ]
   },
   "pulseproxy": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 1459,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 62337,
    "unique_history": [
-    726,
-    733
+    734,
+    723,
+    724,
+    732,
+    730,
+    758,
+    756,
+    771,
+    745,
+    750,
+    744,
+    722
    ]
   },
   "radikal-verified": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 377,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 27489,
    "unique_history": [
-    377
+    30,
+    624,
+    36,
+    679,
+    282,
+    982,
+    973,
+    268,
+    108,
+    126,
+    251,
+    109
    ]
   },
   "surfboardv2ray": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 50,
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 687,
    "unique_history": [
-    24,
-    26
+    26,
+    0,
+    1,
+    26,
+    2,
+    0,
+    1,
+    18,
+    1,
+    0,
+    11,
+    1
    ]
   },
   "v2go": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 0,
-   "unique_history": []
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 16254,
+   "unique_history": [
+    388,
+    172,
+    231,
+    211,
+    378,
+    13,
+    15,
+    333,
+    82,
+    62,
+    260,
+    244
+   ]
   },
   "whitedns-sub": {
    "disabled": false,
    "disabled_reason": null,
    "disabled_ts": null,
-   "lifetime_unique": 0,
-   "unique_history": []
+   "fetch_fail_streak": 0,
+   "lifetime_unique": 3456,
+   "unique_history": [
+    87,
+    17,
+    87,
+    6,
+    16,
+    16,
+    4,
+    152,
+    10,
+    17,
+    43,
+    80
+   ]
   }
  },
- "updated_ts": 1795594047.9692314,
+ "updated_ts": 1796126398.6020055,
  "version": 1
 }
