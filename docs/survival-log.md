@@ -215,3 +215,34 @@ Unique-new per source is tracked in the governance chain (verify run stats, `gov
 Unique-new per source is tracked in the governance chain (verify run stats, `governance` section — per-source unique_history accumulates every run); see the verified-corpus review.
 
 — Agent: Rick
+
+## 2026-12-21 — weekly survival audit
+
+| Source | Snapshots | Span (h) | Survival @24h |
+|---|---|---|---|
+| NoMoreWalls | 96 | 918.4 | 0.711 |
+| mahdibland-eternity | 96 | 1295.8 | 0.823 |
+| pulseproxy | 96 | 48.7 | 0.926 |
+| bahemmat-collector (volatile class) | 96 | 31.2 | 0.259 |
+| au1rxx-allverified (verified-corpus class) | 96 | 95.0 | 0.85 |
+| latinasub (verified-corpus class) | 96 | 973.2 | 0.727 |
+| v2go (verified-corpus class) | 96 | 1177.6 | 0.702 |
+| whitedns-sub (verified-corpus class) | 96 | 491.5 | 0.499 |
+| au1rxx-allverified (observing) | 2 | 99.7 | — |
+| au1rxx-single (observing) | 2 | 99.7 | — |
+| delta-kronecker (observing) | 1 | 0.0 | — |
+| flarefeed-fastest (observing) | 1 | 0.0 | — |
+| kvruvpn (observing) | 1 | 0.0 | — |
+| latinasub (observing) | 2 | 99.7 | — |
+| patterniha-output (observing) | 2 | 99.7 | — |
+| radikal-fast (observing) | 2 | 99.7 | — |
+| radikal-verified (observing) | 2 | 99.7 | — |
+| surfboard-preview (observing) | 1 | 0.0 | — |
+| v2go (observing) | 2 | 99.7 | — |
+| whitedns-sub (observing) | 2 | 99.7 | — |
+
+**FLAGS (below the 85% @24h bar):** NoMoreWalls: 0.711 @24h < 0.85 bar; mahdibland-eternity: 0.823 @24h < 0.85 bar; bahemmat-collector (volatile class): 0.259 @24h < 0.85 bar; latinasub (verified-corpus class): 0.727 @24h < 0.85 bar; v2go (verified-corpus class): 0.702 @24h < 0.85 bar; whitedns-sub (verified-corpus class): 0.499 @24h < 0.85 bar
+
+Unique-new per source is tracked in the governance chain (verify run stats, `governance` section — per-source unique_history accumulates every run); see the verified-corpus review.
+
+— Agent: Rick
